@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo asystenta po godzinach dla XO Dental Clinic</title>
+<meta name="claude:search" content="A demo page prepared by Etienne Ishimwe for XO Dental Clinic in Warsaw, showing an after-hours AI assistant for patient messages. An animated clock walks through a Saturday-night message from a German patient, the assistant's reply and the Monday summary for reception. Visitors can type a sample patient message and see a sample answer. Light page in mint green and grey, in Polish with an English switch.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: one light family (Lato, as on the clinic's own site); mint, cool grey and white; the clock is the headline and the only loud element. */
+:root{--mint:#82CA8E;--mint-mid:#4A9F5F;--mint-deep:#2C7A4B;--mint-wash:#E8F5EA;--slate:#4A5356;--soft:#696969;--mist:#F1F3F3;--line:#DDE2E3;--night:#565D62;--amber:#8A5A10;--amber-wash:#FFF1D6;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Lato,"Segoe UI",system-ui,sans-serif;font-size:18px;line-height:1.55;color:var(--slate);background:#fff;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mint-deep);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.sec{padding:96px 0}
+.sec h2{color:var(--mint-mid);font-weight:300;font-size:clamp(30px,4.4vw,46px);line-height:1.12;letter-spacing:-.01em}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (max-width:720px){.sec{padding:64px 0}.wrap{padding:0 20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.notice{background:var(--mist);font-size:14px;color:var(--soft)}
+.notice .wrap{display:flex;gap:16px;justify-content:space-between;align-items:center;padding-top:9px;padding-bottom:9px}
+.notice button{background:none;border:0;padding:4px 0;color:var(--mint-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+</style>
+<div class="notice"><div class="wrap">
+  <p data-i18n="notice">Demo przygotowane dla XO Dental Clinic przez Etienne’a Ishimwe. To nie jest strona kliniki.</p>
+  <button id="langBtn" type="button">English</button>
+</div></div>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#50575C 0%,#84898E 100%);color:#fff;border-bottom:8px solid var(--mint);transition:color 1.2s}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#F6FBF7 0%,#DDF0E2 100%);opacity:0;transition:opacity 1.7s}
+.hero[data-phase=day]{color:var(--slate)}
+.hero[data-phase=day]::before{opacity:1}
+.sky{position:absolute;inset:0;pointer-events:none}
+.stars{position:absolute;inset:0;transition:opacity 1.2s;background:
+  radial-gradient(circle at 12% 18%,rgba(255,255,255,.75) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 31% 9%,rgba(255,255,255,.5) 0 1px,transparent 2px),
+  radial-gradient(circle at 47% 22%,rgba(255,255,255,.65) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 68% 7%,rgba(255,255,255,.5) 0 1px,transparent 2px),
+  radial-gradient(circle at 84% 30%,rgba(255,255,255,.6) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 6% 62%,rgba(255,255,255,.4) 0 1px,transparent 2px)}
+.moon{position:absolute;right:7%;top:30px;width:58px;height:58px;border-radius:50%;box-shadow:inset -15px 5px 0 0 #EEF3F4;transition:transform 1.7s ease-in,opacity 1.1s}
+.sun{position:absolute;right:5%;top:22px;width:78px;height:78px;border-radius:50%;background:#fff;box-shadow:0 0 0 16px rgba(130,202,142,.28),0 0 0 40px rgba(130,202,142,.14);opacity:0;transform:translateY(260px);transition:transform 1.9s cubic-bezier(.2,.7,.2,1),opacity 1.2s}
+.hero[data-phase=day] .stars{opacity:0}
+.hero[data-phase=day] .moon{opacity:0;transform:translate(90px,220px)}
+.hero[data-phase=day] .sun{opacity:1;transform:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:1fr 1.02fr;gap:56px;align-items:start;padding-top:84px;padding-bottom:88px}
+.hero h1{font-weight:400;font-size:clamp(19px,2.1vw,23px);line-height:1.35;max-width:22em;opacity:.92}
+.day{margin-top:40px;font-size:clamp(20px,2.4vw,26px);font-weight:300}
+.clock{display:flex;font-weight:300;font-size:clamp(78px,14.5vw,184px);line-height:.98;letter-spacing:-.01em;margin-left:-.05em}
+.clock span{display:inline-block;width:.58em;text-align:center}
+.clock .colon{width:.28em;animation:blink 1.2s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.35}}
+.cap{margin-top:18px;font-size:clamp(20px,2.3vw,25px);line-height:1.35;font-weight:300;max-width:17em;min-height:2.7em}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.steps button{border:1.5px solid currentColor;background:transparent;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:700;opacity:.7;transition:opacity .2s,background-color .3s,color .3s}
+.steps button:hover{opacity:1}
+.steps button[aria-selected=true]{opacity:1;background:#fff;border-color:#fff;color:var(--night)}
+.hero[data-phase=day] .steps button[aria-selected=true]{background:var(--mint-deep);border-color:var(--mint-deep);color:#fff}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:24px;border:0;border-radius:999px;background:#fff;color:var(--night);font-size:19px;font-weight:700;padding:15px 30px 15px 22px;box-shadow:0 12px 26px -12px rgba(0,0,0,.55);transition:background-color .6s,color .6s,transform .15s}
+.play svg{width:22px;height:22px;fill:currentColor}
+.play:hover{transform:translateY(-2px)}
+.play:active{transform:scale(.97)}
+.hero[data-phase=day] .play{background:var(--mint-deep);color:#fff}
+.hero.done .play{animation:ring 1.7s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(44,122,75,.55)}100%{box-shadow:0 0 0 22px rgba(44,122,75,0)}}
+.screen{background:#fff;color:var(--slate);border-radius:18px;box-shadow:0 34px 60px -34px rgba(24,38,44,.55);overflow:hidden}
+.screen-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700}
+.pill{font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--mist);color:var(--soft);transition:background-color .6s,color .6s;white-space:nowrap}
+.hero[data-phase=day] .pill{background:var(--mint-wash);color:var(--mint-deep)}
+.stack{display:grid;min-height:548px}
+.stack>*{grid-area:1/1;transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.chat{display:grid;align-content:start;gap:14px;padding:20px 18px}
+.chat.off{opacity:0;transform:translateY(-14px);pointer-events:none}
+.msg{max-width:90%;padding:12px 15px;border-radius:15px;font-size:16px;line-height:1.46}
+.msg.pt{justify-self:start;background:var(--mist);border-bottom-left-radius:4px}
+.msg.ai{justify-self:end;background:var(--mint-wash);border-bottom-right-radius:4px}
+.msg.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+.who{font-size:13px;font-weight:700;color:var(--soft);margin-bottom:3px}
+.msg.ai .who{color:var(--mint-deep)}
+.gloss{margin-top:9px;padding-top:8px;border-top:1px dashed rgba(60,71,76,.22);font-size:14px;line-height:1.42;color:var(--soft)}
+.dots{justify-self:end;display:flex;gap:5px;padding:14px 16px;border-radius:15px;background:var(--mint-wash)}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--mint-deep);animation:hop 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.sum{padding:22px 20px;opacity:0;transform:translateY(26px);pointer-events:none}
+.sum.on{opacity:1;transform:none;pointer-events:auto}
+.sum h3{font-size:22px;font-weight:300;line-height:1.2}
+.sum .count{margin-top:4px;font-size:14px;color:var(--soft)}
+.note{margin-top:18px;border:1px solid var(--line);border-left:4px solid var(--mint);border-radius:10px;padding:6px 16px}
+.note div{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:10px 0;font-size:15.5px;line-height:1.4}
+.note div+div{border-top:1px solid var(--line)}
+.note dt{color:var(--soft)}
+.sum.on .note div{animation:pop .5s both}
+.sum.on .note div:nth-child(2){animation-delay:.12s}.sum.on .note div:nth-child(3){animation-delay:.24s}.sum.on .note div:nth-child(4){animation-delay:.36s}.sum.on .note div:nth-child(5){animation-delay:.48s}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:36px;padding-top:44px;padding-bottom:56px}.hero h1{padding-right:64px}.moon{right:22px;top:22px;width:40px;height:40px;box-shadow:inset -11px 4px 0 0 #EEF3F4}.sun{right:20px;top:20px;width:40px;height:40px;box-shadow:0 0 0 9px rgba(130,202,142,.28),0 0 0 22px rgba(130,202,142,.14)}.day{margin-top:20px}.cap{min-height:0}.stack{min-height:0}}
+@media (max-width:520px){.play{width:100%}.hero h1{font-size:18px}}
+@media (max-width:480px){.note div{grid-template-columns:1fr;gap:2px}.stack{min-height:0}}
+</style>
+<header class="hero" id="hero" data-phase="night">
+  <div class="sky" aria-hidden="true"><span class="stars"></span><span class="moon"></span><span class="sun"></span></div>
+  <div class="wrap hero-grid">
+    <div>
+      <h1 data-i18n="h1">Co dzieje się z wiadomością wysłaną po zamknięciu kliniki?</h1>
+      <p class="day" id="day">Sobota</p>
+      <div class="clock" id="clock" aria-hidden="true"><span>2</span><span>3</span><span class="colon">:</span><span>1</span><span>4</span></div>
+      <p class="cap" id="cap" aria-live="polite">Klinika jest zamknięta. Pacjent z Niemiec właśnie napisał.</p>
+      <button class="play" id="replay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-i18n="replay">Odtwórz od początku</span></button>
+      <div class="steps" role="tablist" aria-label="Etapy">
+        <button type="button" role="tab" aria-selected="true" data-step="0">Sob. 23:14</button>
+        <button type="button" role="tab" aria-selected="false" data-step="1">Sob. 23:18</button>
+        <button type="button" role="tab" aria-selected="false" data-step="2">Pon. 9:00</button>
+      </div>
+    </div>
+    <div class="screen">
+      <div class="screen-top"><span data-i18n="inbox">Wiadomości od pacjentów</span><span class="pill" id="pill">Recepcja zamknięta</span></div>
+      <div class="stack">
+        <div class="chat" id="heroChat">
+          <div class="msg pt" id="m1">
+            <p class="who" data-i18n="who_pt">Thomas W., Niemcy</p>
+            <p id="m1t" lang="de">Guten Abend, ich brauche zwei Implantate im Unterkiefer. Was kostet das bei Ihnen, und haben Sie im Januar einen Termin?</p>
+            <p class="gloss" id="m1g" data-i18n="g1">Dobry wieczór, potrzebuję dwóch implantów w żuchwie. Ile to u Państwa kosztuje i czy mają Państwo termin w styczniu?</p>
+          </div>
+          <div class="dots" id="dots" hidden><i></i><i></i><i></i></div>
+          <div class="msg ai" id="m2" hidden>
+            <p class="who" data-i18n="who_ai">Asystent AI, 23:18</p>
+            <p lang="de">Guten Abend, Herr W. Ich bin der KI-Assistent der XO Dental Clinic; die Rezeption öffnet am Montag um 9:00 Uhr. Implantologie bieten wir an. Den genauen Preis nennt Ihnen das Team, sobald es ein Röntgenbild gesehen hat. Können Sie mir eine aktuelle Panoramaaufnahme schicken und sagen, welche Tage im Januar Ihnen passen?</p>
+            <p class="gloss" data-i18n="g2">Dobry wieczór. Jestem asystentem AI kliniki XO Dental Clinic, recepcja otwiera się w poniedziałek o 9:00. Implantologia jest w naszej ofercie. Dokładną cenę poda zespół po obejrzeniu zdjęcia RTG. Czy może Pan przesłać aktualne zdjęcie panoramiczne i podać, które dni w styczniu Panu odpowiadają?</p>
+          </div>
+        </div>
+        <div class="sum" id="heroSum" aria-hidden="true">
+          <h3 data-i18n="sum_h">Podsumowanie weekendu</h3>
+          <p class="count" data-i18n="sum_c">1 nowe zapytanie, przykładowe</p>
+          <dl class="note">
+            <div><dt data-i18n="l_pt">Pacjent</dt><dd data-i18n="v_pt">Thomas W., Niemcy. Pisze po niemiecku.</dd></div>
+            <div><dt data-i18n="l_need">Potrzebuje</dt><dd data-i18n="v_need">2 implanty w żuchwie</dd></div>
+            <div><dt data-i18n="l_when">Kiedy</dt><dd data-i18n="v_when">Styczeń</dd></div>
+            <div><dt data-i18n="l_ai">Asystent</dt><dd data-i18n="v_ai">Odpowiedział po 4 minutach. Poprosił o zdjęcie panoramiczne i dogodne dni.</dd></div>
+            <div><dt data-i18n="l_todo">Do zrobienia</dt><dd data-i18n="v_todo">Wycena po RTG, propozycja terminu</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.try p.lead{margin-top:12px;color:var(--soft);max-width:34em}
+.try-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:36px;align-items:start}
+.box{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.box-top{padding:13px 18px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.log{display:grid;align-content:start;gap:14px;padding:18px;height:380px;overflow-y:auto}
+.log .empty{color:var(--soft);font-size:16px;align-self:center;justify-self:center;text-align:center;max-width:18em;margin-top:120px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 14px}
+.chips button{border:1px solid var(--mint);background:#fff;color:var(--mint-deep);border-radius:999px;padding:7px 14px;font-size:15px;line-height:1.3;text-align:start;transition:background-color .2s}
+.chips button:hover{background:var(--mint-wash)}
+.send{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line)}
+.send input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;background:#fff}
+.send button,.yes a{border:0;border-radius:12px;background:var(--mint-deep);color:#fff;font-weight:700;padding:12px 22px;transition:transform .15s,background-color .2s}
+.send button:hover,.yes a:hover{background:#236B40}
+.send button:active{transform:scale(.97)}
+.side .note{margin:18px}
+.side .hint{padding:60px 24px;color:var(--soft);text-align:center;font-size:16px}
+.side .note dd.flash{animation:flash 1.1s}
+@keyframes flash{from{background:var(--mint-wash)}to{background:transparent}}
+.urgent{display:inline-block;background:var(--amber-wash);color:var(--amber);font-weight:700;border-radius:6px;padding:1px 8px}
+.fine{margin-top:20px;font-size:15px;color:var(--soft);max-width:46em}
+@media (max-width:900px){.try-grid{grid-template-columns:1fr}.log{height:300px}.log .empty{margin-top:90px}}
+</style>
+<section class="sec try"><div class="wrap">
+  <h2 data-i18n="try_h">Proszę napisać jak pacjent</h2>
+  <p class="lead" data-i18n="try_p">W dowolnym języku Państwa strony.</p>
+  <div class="try-grid">
+    <div class="box">
+      <div class="box-top"><span data-i18n="try_when">Sobota, 23:20</span><span class="pill" data-i18n="closed">Recepcja zamknięta</span></div>
+      <div class="log" id="log" aria-live="polite"><p class="empty" data-i18n="empty">Proszę wybrać przykład poniżej albo wpisać własną wiadomość.</p></div>
+      <div class="chips" id="chips">
+        <button type="button" lang="de">Was kostet ein Implantat?</button>
+        <button type="button" lang="en">My tooth hurts a lot. What should I do?</button>
+        <button type="button" lang="ar" dir="rtl">هل يمكنني حجز موعد لتنظيف الأسنان يوم السبت؟</button>
+        <button type="button" lang="en">Where is the clinic and when are you open?</button>
+      </div>
+      <form class="send" id="send">
+        <input id="inp" type="text" autocomplete="off" dir="auto" maxlength="300" placeholder="Wiadomość od pacjenta" data-i18n-ph="ph" aria-label="Wiadomość od pacjenta">
+        <button type="submit" data-i18n="send_btn">Wyślij</button>
+      </form>
+    </div>
+    <div class="box side">
+      <div class="box-top"><span data-i18n="side_h">Notatka dla recepcji</span><span class="pill" data-i18n="side_when">Pon. 9:00</span></div>
+      <div id="side"><p class="hint" data-i18n="side_empty">Tu pojawi się notatka, którą zespół zobaczy rano.</p></div>
+    </div>
+  </div>
+  <p class="fine" data-i18n="fine">Odpowiedzi w demo są przykładowe. Prawdziwy asystent korzysta z cennika i odpowiedzi, które Państwo zatwierdzą.</p>
+</div></section>
+
+<style>
+.rules{background:var(--mist)}
+.rules ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:44px}
+.rules svg{width:74px;height:74px;stroke:var(--mint);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rules li::after{content:"";display:block;width:44px;height:2px;background:var(--mint);margin-top:22px}
+.rules h3{margin-top:18px;font-size:24px;font-weight:300;line-height:1.25;color:var(--mint-deep)}
+.rules p{margin-top:8px;font-size:17px;color:var(--soft)}
+@media (max-width:820px){.rules ul{grid-template-columns:1fr;gap:32px}}
+</style>
+<section class="sec rules"><div class="wrap">
+  <h2 data-i18n="rules_h">Jak to działa u Państwa</h2>
+  <ul>
+    <li>
+      <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="10" y="18" width="60" height="44" rx="6"/><path d="M13 23l27 21 27-21"/></svg>
+      <h3 data-i18n="r1h">Działa na Państwa e-mailu</h3><p data-i18n="r1p">Podłączam asystenta do obecnej skrzynki i formularza na stronie. Bez nowej aplikacji.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M14 18h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H34L20 66V54h-6a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8z"/><path d="M24 32h20M24 42h12"/></svg>
+      <h3 data-i18n="r2h">Zawsze mówi, że jest AI</h3><p data-i18n="r2p">Nie udziela porad medycznych. Pilne sprawy oznacza dla zespołu.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 14h28l28 28-26 26L14 40z"/><circle cx="28" cy="28" r="5"/></svg>
+      <h3 data-i18n="r3h">Nie zgaduje cen</h3><p data-i18n="r3p">Podaje tylko to, co Państwo zatwierdzą.</p>
+    </li>
+  </ul>
+</div></section>
+
+<style>
+.yes .wrap{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center}
+.yes .word{font-weight:300;font-size:clamp(110px,19vw,230px);line-height:.85;color:var(--mint);letter-spacing:-.02em}
+.yes p{margin-top:16px;max-width:30em}
+.yes a{display:inline-block;margin-top:26px;text-decoration:none}
+.yes .addr{margin-top:12px;font-size:15px;color:var(--soft)}
+.foot{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--soft)}
+@media (max-width:820px){.yes .wrap{grid-template-columns:1fr;gap:20px}}
+</style>
+<section class="sec yes"><div class="wrap">
+  <div class="word" aria-hidden="true" data-i18n="yes_word">tak</div>
+  <div>
+    <h2 data-i18n="yes_h">Wystarczy jedno słowo</h2>
+    <p data-i18n="yes_p">Proszę odpisać „tak” na mojego maila. Podłączę asystenta do Państwa skrzynki na 14 dni, bezpłatnie. Potem Państwo decydują, czy zostaje.</p>
+    <a id="yesBtn" href="mailto:byiringiroetienne2@gmail.com?subject=Tak%20-%20XO%20Dental%20Clinic&amp;body=Tak" data-i18n="yes_btn">Odpisz „tak”</a>
+    <p class="addr">Etienne Ishimwe, Warszawa, byiringiroetienne2@gmail.com</p>
+  </div>
+</div></section>
+<footer class="foot"><div class="wrap"><p data-i18n="foot">Przykładowe rozmowy. Strona nie zbiera danych. Przygotował Etienne Ishimwe; to nie jest strona XO Dental Clinic.</p></div></footer>
+
+<script>
+(function(){
+"use strict";
+var NAME="XO Dental Clinic";
+var Q="Guten Abend, ich brauche zwei Implantate im Unterkiefer. Was kostet das bei Ihnen, und haben Sie im Januar einen Termin?";
+var TIMES=[1394,1398,3420]; /* minutes from Saturday 00:00 */
+
+var T={
+pl:{
+ other:"English", notice:"Demo przygotowane dla XO Dental Clinic przez Etienne’a Ishimwe. To nie jest strona kliniki.",
+ h1:"Co dzieje się z wiadomością wysłaną po zamknięciu kliniki?",
+ days:["Sobota","Niedziela","Poniedziałek"], tabs:["Sob. 23:14","Sob. 23:18","Pon. 9:00"],
+ caps:["Klinika jest zamknięta. Pacjent z Niemiec właśnie napisał.","Cztery minuty później ma odpowiedź. Po niemiecku.","W poniedziałek rano recepcja czyta gotowe podsumowanie. Po polsku."],
+ replay:"Odtwórz od początku", inbox:"Wiadomości od pacjentów", closed:"Recepcja zamknięta", open:"Recepcja otwarta",
+ who_pt:"Thomas W., Niemcy", who_ai:"Asystent AI, 23:18",
+ g1:"Dobry wieczór, potrzebuję dwóch implantów w żuchwie. Ile to u Państwa kosztuje i czy mają Państwo termin w styczniu?",
+ g2:"Dobry wieczór. Jestem asystentem AI kliniki XO Dental Clinic, recepcja otwiera się w poniedziałek o 9:00. Implantologia jest w naszej ofercie. Dokładną cenę poda zespół po obejrzeniu zdjęcia RTG. Czy może Pan przesłać aktualne zdjęcie panoramiczne i podać, które dni w styczniu Panu odpowiadają?",
+ sum_h:"Podsumowanie weekendu", sum_c:"1 nowe zapytanie, przykładowe",
+ l_pt:"Pacjent", v_pt:"Thomas W., Niemcy. Pisze po niemiecku.", l_need:"Potrzebuje", v_need:"2 implanty w żuchwie", l_when:"Kiedy", v_when:"Styczeń",
+ l_ai:"Asystent", v_ai:"Odpowiedział po 4 minutach. Poprosił o zdjęcie panoramiczne i dogodne dni.", l_todo:"Do zrobienia", v_todo:"Wycena po RTG, propozycja terminu",
+ try_h:"Proszę napisać jak pacjent", try_p:"W dowolnym języku Państwa strony.",
+ try_when:"Sobota, 23:20", empty:"Proszę wybrać przykład poniżej albo wpisać własną wiadomość.", ph:"Wiadomość od pacjenta", send_btn:"Wyślij",
+ side_h:"Notatka dla recepcji", side_when:"Pon. 9:00", side_empty:"Tu pojawi się notatka, którą zespół zobaczy rano.",
+ fine:"Odpowiedzi w demo są przykładowe. Prawdziwy asystent korzysta z cennika i odpowiedzi, które Państwo zatwierdzą.",
+ rules_h:"Jak to działa u Państwa", r1h:"Działa na Państwa e-mailu", r1p:"Podłączam asystenta do obecnej skrzynki i formularza na stronie. Bez nowej aplikacji.",
+ r2h:"Zawsze mówi, że jest AI", r2p:"Nie udziela porad medycznych. Pilne sprawy oznacza dla zespołu.",
+ r3h:"Nie zgaduje cen", r3p:"Podaje tylko to, co Państwo zatwierdzą.",
+ yes_word:"tak", yes_h:"Wystarczy jedno słowo", yes_p:"Proszę odpisać „tak” na mojego maila. Podłączę asystenta do Państwa skrzynki na 14 dni, bezpłatnie. Potem Państwo decydują, czy zostaje.",
+ yes_btn:"Odpisz „tak”", yes_subject:"Tak - XO Dental Clinic", yes_body:"Tak",
+ foot:"Przykładowe rozmowy. Strona nie zbiera danych. Przygotował Etienne Ishimwe; to nie jest strona XO Dental Clinic.",
+ me:"Pacjent", ai:"Asystent AI", tr:"Tłumaczenie: ",
+ langs:{pl:"polski",en:"angielski",de:"niemiecki",ar:"arabski"},
+ n:{lang:"Język",topic:"Temat",prio:"Pilność",did:"Asystent",todo:"Do zrobienia",urgent:"Pilne",normal:"Zwykła",
+    tUrgent:"Ból",tPrice:"Cena",tBook:"Termin wizyty",tHours:"Adres i godziny",tOther:"Inne pytanie",
+    dUrgent:"Nie udzielił porady. Oznaczył jako pilne i wskazał dyżur stomatologiczny.",dSvc:"Potwierdził, że usługa jest w ofercie.",dPrice:"Nie podał ceny, zapowiedział wycenę.",dBook:"Poprosił o dogodne dni, godziny i telefon.",dHours:"Podał adres i godziny otwarcia.",dOther:"Przekazał wiadomość zespołowi.",
+    oUrgent:"Zadzwonić do pacjenta w pierwszej kolejności",oPrice:"Wysłać wycenę",oBook:"Potwierdzić termin",oReply:"Odpowiedzieć pacjentowi",oNone:"Nic. Pacjent dostał odpowiedź."}
+},
+en:{
+ other:"Polski", notice:"A demo prepared for XO Dental Clinic by Etienne Ishimwe. This is not the clinic's website.",
+ h1:"What happens to a message sent after the clinic closes?",
+ days:["Saturday","Sunday","Monday"], tabs:["Sat 23:14","Sat 23:18","Mon 9:00"],
+ caps:["The clinic is closed. A patient from Germany has just written.","Four minutes later he has an answer. In German.","On Monday morning reception reads a ready summary. In Polish."],
+ replay:"Play from the start", inbox:"Messages from patients", closed:"Reception closed", open:"Reception open",
+ who_pt:"Thomas W., Germany", who_ai:"AI assistant, 23:18",
+ g1:"Good evening, I need two implants in my lower jaw. What does that cost with you, and do you have an appointment in January?",
+ g2:"Good evening. I'm the AI assistant of XO Dental Clinic; reception opens on Monday at 9:00. We do implant treatment. The team will give you the exact price once they have seen an X-ray. Could you send a recent panoramic X-ray and tell me which days in January suit you?",
+ sum_h:"Weekend summary", sum_c:"1 new inquiry, sample",
+ l_pt:"Patient", v_pt:"Thomas W., Germany. Writes in German.", l_need:"Needs", v_need:"2 implants, lower jaw", l_when:"When", v_when:"January",
+ l_ai:"Assistant", v_ai:"Answered after 4 minutes. Asked for a panoramic X-ray and suitable days.", l_todo:"To do", v_todo:"Quote after the X-ray, propose a date",
+ try_h:"Write as a patient would", try_p:"In any language of your website.",
+ try_when:"Saturday, 23:20", empty:"Pick an example below or type your own message.", ph:"Message from a patient", send_btn:"Send",
+ side_h:"Note for reception", side_when:"Mon 9:00", side_empty:"The note your team sees in the morning will appear here.",
+ fine:"The answers here are samples. The real assistant uses the price list and answers you approve.",
+ rules_h:"How it works at your clinic", r1h:"It works in your email", r1p:"I connect the assistant to your current inbox and website form. No new app.",
+ r2h:"It always says it is an AI", r2p:"It gives no medical advice. Urgent cases are marked for your team.",
+ r3h:"It doesn't guess prices", r3p:"It says only what you have approved.",
+ yes_word:"yes", yes_h:"One word is enough", yes_p:"Reply “yes” to my email. I'll connect the assistant to your inbox for 14 days, free of charge. Then you decide whether it stays.",
+ yes_btn:"Reply “yes”", yes_subject:"Yes - XO Dental Clinic", yes_body:"Yes",
+ foot:"Sample conversations. This page collects no data. Prepared by Etienne Ishimwe; it is not XO Dental Clinic's website.",
+ me:"Patient", ai:"AI assistant", tr:"Translation: ",
+ langs:{pl:"Polish",en:"English",de:"German",ar:"Arabic"},
+ n:{lang:"Language",topic:"Topic",prio:"Priority",did:"Assistant",todo:"To do",urgent:"Urgent",normal:"Normal",
+    tUrgent:"Pain",tPrice:"Price",tBook:"Appointment",tHours:"Address and hours",tOther:"Other question",
+    dUrgent:"Gave no advice. Marked it urgent and pointed to emergency dental care.",dSvc:"Confirmed the clinic offers the treatment.",dPrice:"Quoted no price, promised a quote.",dBook:"Asked for suitable days, times and a phone number.",dHours:"Gave the address and opening hours.",dOther:"Passed the message to the team.",
+    oUrgent:"Call the patient first",oPrice:"Send a quote",oBook:"Confirm the appointment",oReply:"Reply to the patient",oNone:"Nothing. The patient has an answer."}
+}};
+
+/* Sample answers, built only from what the clinic's public site says. */
+var R={
+pl:{intro:"Dzień dobry, jestem asystentem AI kliniki "+NAME+". Recepcja jest teraz zamknięta, otwieramy w poniedziałek o 9:00.",
+ urgent:"Nie mogę udzielać porad medycznych i przykro mi z powodu bólu. Oznaczyłem wiadomość jako pilną, żeby zespół zobaczył ją jako pierwszą w poniedziałek rano. Przy silnym bólu, obrzęku lub gorączce proszę od razu zgłosić się na dyżur stomatologiczny.",
+ svc:function(s){return "Tak, "+s+" jest w naszej ofercie.";},
+ price:"Cena zależy od przypadku. Zespół prześle dokładną wycenę, ja nie podaję cen szacunkowych.",
+ hours:"Jesteśmy przy ul. Sarmackiej 9, lok. 110, Warszawa (Wilanów). Godziny otwarcia: poniedziałek–piątek 9:00–20:00, sobota 9:00–15:00.",
+ book:"Żeby umówić wizytę, proszę podać dogodne dni i godziny oraz numer telefonu. Recepcja potwierdzi termin w poniedziałek.",
+ close:"Przekazałem wiadomość recepcji. Odpowiedź przyjdzie w poniedziałek rano.",
+ fallback:"Dziękuję za wiadomość. Przekazałem ją zespołowi, odpowiedź przyjdzie po otwarciu recepcji."},
+en:{intro:"Hello, I'm the AI assistant of "+NAME+". Reception is closed right now and opens on Monday at 9:00.",
+ urgent:"I can't give medical advice, and I'm sorry you're in pain. I've marked your message as urgent so the team sees it first on Monday morning. If the pain is severe, or you have swelling or a fever, please go to an emergency dental service now.",
+ svc:function(s){return "Yes, we do "+s+".";},
+ price:"The price depends on your case. The team will send you an exact quote; I don't guess prices.",
+ hours:"We're at ul. Sarmacka 9, lok. 110, Warsaw (Wilanów). Opening hours: Monday to Friday 9:00–20:00, Saturday 9:00–15:00.",
+ book:"To arrange a visit, tell me which days and times suit you and leave a phone number. Reception will confirm the appointment on Monday.",
+ close:"I've passed your message to reception. They will reply on Monday morning.",
+ fallback:"Thank you for your message. I've passed it to the team, and they will answer when reception opens."},
+de:{intro:"Guten Abend, ich bin der KI-Assistent der "+NAME+". Die Rezeption ist jetzt geschlossen und öffnet am Montag um 9:00 Uhr.",
+ urgent:"Ich darf keine medizinische Beratung geben, und es tut mir leid, dass Sie Schmerzen haben. Ich habe Ihre Nachricht als dringend markiert, damit das Team sie am Montagmorgen zuerst sieht. Bei starken Schmerzen, Schwellung oder Fieber wenden Sie sich bitte sofort an einen zahnärztlichen Notdienst.",
+ svc:function(s){return "Ja, "+s+" bieten wir an.";},
+ price:"Der Preis hängt von Ihrem Fall ab. Das Team schickt Ihnen ein genaues Angebot; ich schätze keine Preise.",
+ hours:"Sie finden uns in der ul. Sarmacka 9, lok. 110, Warschau (Wilanów). Öffnungszeiten: Montag bis Freitag 9:00–20:00 Uhr, Samstag 9:00–15:00 Uhr.",
+ book:"Für einen Termin: Welche Tage und Uhrzeiten passen Ihnen, und unter welcher Nummer erreichen wir Sie? Die Rezeption bestätigt den Termin am Montag.",
+ close:"Ich habe Ihre Nachricht an die Rezeption weitergeleitet. Sie erhalten am Montagmorgen eine Antwort.",
+ fallback:"Vielen Dank für Ihre Nachricht. Ich habe sie an das Team weitergeleitet; Sie erhalten eine Antwort, sobald die Rezeption öffnet."},
+ar:{intro:"مرحباً، أنا المساعد الآلي (ذكاء اصطناعي) لعيادة "+NAME+". الاستقبال مغلق الآن ويفتح يوم الاثنين الساعة 9:00.",
+ urgent:"لا أستطيع تقديم نصيحة طبية، ويؤسفني أنك تشعر بالألم. وضعتُ على رسالتك علامة «عاجل» ليراها الفريق أولاً صباح الاثنين. إذا كان الألم شديداً أو ظهر تورم أو حمى، يُرجى التوجه فوراً إلى طوارئ الأسنان.",
+ svc:function(s){return "نعم، نقدّم "+s+".";},
+ price:"السعر يعتمد على حالتك. سيرسل لك الفريق عرض سعر دقيقاً، وأنا لا أقدّر الأسعار.",
+ hours:"عنواننا: ul. Sarmacka 9, lok. 110، وارسو (فيلانوف). ساعات العمل: من الاثنين إلى الجمعة 9:00–20:00، والسبت 9:00–15:00.",
+ book:"لحجز موعد، أخبرني بالأيام والأوقات المناسبة لك واترك رقم هاتفك. سيؤكد الاستقبال الموعد يوم الاثنين.",
+ close:"حوّلتُ رسالتك إلى الاستقبال، وسيصلك الرد صباح الاثنين.",
+ fallback:"شكراً لرسالتك. حوّلتُها إلى الفريق، وسيصلك الرد عند فتح الاستقبال."}
+};
+
+/* Treatments named on the clinic's "Zabiegi" page. */
+var SVC=[
+ {kw:["implant","زراع","زرع"],n:{pl:"implantologia",en:"implant treatment",de:"Implantologie",ar:"زراعة الأسنان"},t:{pl:"Implantologia",en:"Implants"}},
+ {kw:["clean","hygien","reinigung","higien","czyszcz","skaling","تنظيف"],n:{pl:"profesjonalna higiena",en:"professional cleaning",de:"professionelle Zahnreinigung",ar:"تنظيف الأسنان الاحترافي"},t:{pl:"Higiena",en:"Cleaning"}},
+ {kw:["root canal","wurzel","kanałow","kanalow","endodon","عصب","جذور"],n:{pl:"endodoncja (leczenie kanałowe)",en:"root canal treatment",de:"Wurzelkanalbehandlung",ar:"علاج قنوات الجذور"},t:{pl:"Leczenie kanałowe",en:"Root canal"}},
+ {kw:["child","kids","daughter","kinder","tochter","sohn","dzieck","dzieci","córk","corka","synek","طفل","أطفال","ابني","ابنتي"],n:{pl:"stomatologia dziecięca",en:"children's dentistry",de:"Kinderzahnheilkunde",ar:"طب أسنان الأطفال"},t:{pl:"Stomatologia dziecięca",en:"Children"}},
+ {kw:["crown","bridge","denture","krone","brücke","zahnersatz","prothese","koron","mostek","protez","تاج","تيجان","جسر","طقم"],n:{pl:"protetyka",en:"crowns, bridges and dentures",de:"Kronen, Brücken und Zahnersatz",ar:"التيجان والجسور وأطقم الأسنان"},t:{pl:"Protetyka",en:"Prosthetics"}},
+ {kw:["whiten","veneer","aesthetic","cosmetic","bleach","ästhet","wybiel","licówk","licowk","estetycz","تبييض","تجميل"],n:{pl:"stomatologia estetyczna",en:"aesthetic dentistry",de:"ästhetische Zahnheilkunde",ar:"طب الأسنان التجميلي"},t:{pl:"Stomatologia estetyczna",en:"Aesthetic dentistry"}},
+ {kw:["extract","wisdom","weisheit","ziehen","ekstrakc","usun","ósemk","osemk","خلع","ضرس العقل"],n:{pl:"chirurgia stomatologiczna",en:"tooth extraction and oral surgery",de:"Zahnextraktion und Oralchirurgie",ar:"خلع الأسنان وجراحة الفم"},t:{pl:"Chirurgia",en:"Surgery"}}
+];
+var KW={
+ urgent:["pain","pains","painful","hurt","hurts","hurting","ache","aching","toothache","bleeding","swollen","swelling","emergency","urgent","schmerz","weh","blutet","geschwollen","notfall","dringend","ból","boli","krwawi","spuchn","opuch","pilne","ألم","وجع","يؤلم","نزيف","تورم","طارئ"],
+ price:["price","prices","cost","costs","how much","fee","fees","quote","kostet","kosten","preis","teuer","cena","ceny","cenę","koszt","ile","cennik","wycen","سعر","أسعار","تكلفة","بكم","كم "],
+ book:["appointment","book","booking","visit","schedule","termin","buchen","vereinbaren","wizyt","umówi","umowi","zapis","rezerw","موعد","حجز"],
+ hours:["open","opening","hours","where","address","located","location","geöffnet","öffnungszeiten","adresse","wo","godzin","gdzie","adres","otwart","czynn","أين","مفتوح","عنوان","ساعات","موقع"]
+};
+var WORDS={
+ pl:["czy","ile","proszę","prosze","jest","kiedy","gdzie","boli","ząb","wizyta","wizytę","dzień","dobry","chcę","chce","kosztuje","mnie","się","jak","można","mam","mogę","potrzebuję"],
+ de:["ich","und","ist","kostet","der","das","eine","einen","haben","sie","guten","hallo","zahn","mein","meine","nicht","wie","wo","für","bei","ihnen","möchte","brauche","kann","wann","ein"]
+};
+
+function $(id){return document.getElementById(id);}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var L=(location.hash==="#en")?"en":"pl";
+
+/* ---------- language ---------- */
+function applyLang(){
+  var t=T[L];
+  document.documentElement.lang=L;
+  document.title=L==="pl"?"Demo asystenta po godzinach dla "+NAME:"After-hours assistant demo for "+NAME;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){var v=t[el.getAttribute("data-i18n")];if(typeof v==="string")el.textContent=v;});
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var v=t[el.getAttribute("data-i18n-ph")];el.placeholder=v;el.setAttribute("aria-label",v);});
+  $("langBtn").textContent=t.other;
+  tabs.forEach(function(b,i){b.textContent=t.tabs[i];});
+  $("yesBtn").href="mailto:byiringiroetienne2@gmail.com?subject="+encodeURIComponent(t.yes_subject)+"&body="+encodeURIComponent(t.yes_body);
+  $("cap").textContent=t.caps[stage];
+  $("pill").textContent=stage===2?t.open:t.closed;
+  drawClock(cur);
+  renderLog();
+}
+
+/* ---------- hero walkthrough ---------- */
+var hero=$("hero"),tabs=[].slice.call(document.querySelectorAll(".steps button")),digits=[].slice.call(document.querySelectorAll("#clock span"));
+var stage=0,cur=TIMES[0],run=0;
+function drawClock(m){
+  m=Math.round(m);cur=m;
+  var h=Math.floor((m%1440)/60),mi=m%60,hs=String(h),ms=(mi<10?"0":"")+mi;
+  $("day").textContent=T[L].days[Math.min(2,Math.floor(m/1440))];
+  digits[0].style.display=h<10?"none":"";
+  digits[0].textContent=h<10?"":hs[0];
+  digits[1].textContent=hs[hs.length-1];
+  digits[3].textContent=ms[0];digits[4].textContent=ms[1];
+}
+function mark(n){
+  stage=n;
+  tabs.forEach(function(b,i){b.setAttribute("aria-selected",i===n?"true":"false");});
+  $("cap").textContent=T[L].caps[n];
+}
+function settle(n){
+  mark(n);
+  hero.setAttribute("data-phase",n<2?"night":"day");
+  $("pill").textContent=n===2?T[L].open:T[L].closed;
+  drawClock(TIMES[n]);
+  $("m1t").textContent=Q;$("m1g").hidden=false;$("dots").hidden=true;
+  $("m2").hidden=n<1;$("m2").classList.remove("pop");
+  $("heroChat").classList.toggle("off",n===2);
+  $("heroSum").classList.toggle("on",n===2);
+  $("heroSum").setAttribute("aria-hidden",n===2?"false":"true");
+}
+function sweep(from,to,ms,id){
+  return new Promise(function(done){
+    var t0=performance.now();
+    (function frame(now){
+      if(id!==run)return done();
+      var p=Math.min(1,(now-t0)/ms),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+      drawClock(p<1?Math.round((from+(to-from)*e)/7)*7:to);
+      if(p<1)requestAnimationFrame(frame);else done();
+    })(t0);
+  });
+}
+async function play(){
+  var id=++run,i;
+  hero.classList.remove("done");
+  settle(0);$("m1t").textContent="";$("m1g").hidden=true;
+  await wait(700);if(id!==run)return;
+  for(i=1;i<=Q.length;i++){$("m1t").textContent=Q.slice(0,i);await wait(17);if(id!==run)return;}
+  $("m1g").hidden=false;
+  await wait(1500);if(id!==run)return;
+  mark(1);$("dots").hidden=false;
+  for(i=TIMES[0]+1;i<=TIMES[1];i++){await wait(300);if(id!==run)return;drawClock(i);}
+  await wait(350);if(id!==run)return;
+  $("dots").hidden=true;$("m2").hidden=false;$("m2").classList.add("pop");
+  await wait(6200);if(id!==run)return;
+  mark(2);hero.setAttribute("data-phase","day");$("pill").textContent=T[L].open;
+  var s=sweep(TIMES[1],TIMES[2],1800,id);
+  await wait(950);if(id!==run)return;
+  $("heroChat").classList.add("off");$("heroSum").classList.add("on");$("heroSum").setAttribute("aria-hidden","false");
+  await s;if(id!==run)return;
+  hero.classList.add("done");
+}
+tabs.forEach(function(b){b.addEventListener("click",function(){run++;settle(+b.getAttribute("data-step"));});});
+$("replay").addEventListener("click",function(){if(reduce){run++;settle((stage+1)%3);}else play();});
+
+/* ---------- try it ---------- */
+var log=[];
+function tokens(s){return s.toLowerCase().split(/[^a-ząćęłńóśźżäöüß]+/).filter(Boolean);}
+function detectLang(s){
+  if(/[؀-ۿ]/.test(s))return "ar";
+  var tk=tokens(s),pl=0,de=0;
+  tk.forEach(function(w){if(WORDS.pl.indexOf(w)>-1)pl++;if(WORDS.de.indexOf(w)>-1)de++;});
+  if(/[ąćęłńśźż]/i.test(s))pl+=2;
+  if(/[äöüß]/i.test(s))de+=2;
+  if(pl===0&&de===0)return "en";
+  return pl>=de?"pl":"de";
+}
+function has(s,tk,list){
+  var low=s.toLowerCase();
+  return list.some(function(k){
+    var latin=/^[a-z]+$/.test(k);
+    return (latin&&k.length<=5)?tk.indexOf(k)>-1:low.indexOf(k)>-1;
+  });
+}
+function analyse(s){
+  var tk=tokens(s),a={lang:detectLang(s),urgent:has(s,tk,KW.urgent),price:has(s,tk,KW.price),book:has(s,tk,KW.book),hours:has(s,tk,KW.hours),svc:null};
+  for(var i=0;i<SVC.length;i++){if(has(s,tk,SVC[i].kw)){a.svc=SVC[i];break;}}
+  return a;
+}
+function compose(l,a){
+  var r=R[l],p=[r.intro];
+  if(a.urgent){p.push(r.urgent);return p.join(" ");}
+  if(a.svc)p.push(r.svc(a.svc.n[l]));
+  if(a.price)p.push(r.price);
+  if(a.hours)p.push(r.hours);
+  if(a.book)p.push(r.book);
+  if(p.length===1)p.push(r.fallback);else if(!a.book&&(a.svc||a.price))p.push(r.close);
+  return p.join(" ");
+}
+function list(xs){return xs.map(function(x,i){return i?x.charAt(0).toLowerCase()+x.slice(1):x;}).join(", ");}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function bubble(item,fresh){
+  var t=T[L],b=el("div","msg "+(item.role==="pt"?"pt":"ai")+(fresh?" pop":""));
+  b.appendChild(el("p","who",item.role==="pt"?t.me:t.ai));
+  var body=el("p",null,item.role==="pt"?item.text:compose(item.a.lang,item.a));body.dir="auto";b.appendChild(body);
+  if(item.role==="ai"&&item.a.lang!==L)b.appendChild(el("p","gloss",t.tr+compose(L,item.a)));
+  return b;
+}
+function renderLog(){
+  var box=$("log");box.textContent="";
+  if(!log.length){box.appendChild(el("p","empty",T[L].empty));renderNote(null);return;}
+  log.forEach(function(it){box.appendChild(bubble(it,false));});
+  box.scrollTop=box.scrollHeight;
+  var last=null;log.forEach(function(it){if(it.role==="ai")last=it.a;});
+  renderNote(last,false);
+}
+function renderNote(a,flash){
+  var side=$("side"),t=T[L],n=t.n;side.textContent="";
+  if(!a){side.appendChild(el("p","hint",t.side_empty));return;}
+  var topics=[],did=[],todo=[];
+  if(a.urgent){topics.push(n.tUrgent);did.push(n.dUrgent);todo.push(n.oUrgent);}
+  else{
+    if(a.svc){topics.push(a.svc.t[L]);did.push(n.dSvc);}
+    if(a.price){topics.push(n.tPrice);did.push(n.dPrice);todo.push(n.oPrice);}
+    if(a.book){topics.push(n.tBook);did.push(n.dBook);todo.push(n.oBook);}
+    if(a.hours){topics.push(n.tHours);did.push(n.dHours);}
+    if(!topics.length){topics.push(n.tOther);did.push(n.dOther);}
+    if(!todo.length)todo.push(a.hours&&!a.svc?n.oNone:n.oReply);
+  }
+  var dl=el("dl","note");
+  [[n.lang,t.langs[a.lang]],[n.topic,list(topics)],[n.prio,a.urgent?n.urgent:n.normal,a.urgent],[n.did,did.join(" ")],[n.todo,list(todo)]].forEach(function(row){
+    var d=el("div"),dd=el("dd",flash?"flash":null);
+    d.appendChild(el("dt",null,row[0]));
+    if(row[2])dd.appendChild(el("span","urgent",row[1]));else dd.textContent=row[1];
+    d.appendChild(dd);dl.appendChild(d);
+  });
+  side.appendChild(dl);
+}
+var busy=false;
+async function sendMsg(text){
+  text=(text||"").trim();if(!text||busy)return;
+  busy=true;
+  var box=$("log"),a=analyse(text);
+  if(!log.length)box.textContent="";
+  var pt={role:"pt",text:text};log.push(pt);box.appendChild(bubble(pt,true));
+  var dots=el("div","dots");dots.innerHTML="<i></i><i></i><i></i>";box.appendChild(dots);box.scrollTop=box.scrollHeight;
+  await wait(reduce?0:1100);
+  dots.remove();
+  var ai={role:"ai",a:a};log.push(ai);box.appendChild(bubble(ai,true));box.scrollTop=box.scrollHeight;
+  renderNote(a,true);
+  busy=false;
+}
+$("send").addEventListener("submit",function(e){e.preventDefault();var i=$("inp"),v=i.value;i.value="";sendMsg(v);});
+$("chips").addEventListener("click",function(e){var b=e.target.closest("button");if(b)sendMsg(b.textContent);});
+$("langBtn").addEventListener("click",function(){L=L==="pl"?"en":"pl";try{history.replaceState(null,"",L==="en"?"#en":"#");}catch(err){}applyLang();});
+
+applyLang();
+if(reduce)settle(0);else play();
+})();
+</script>
+</body>
+</html>
