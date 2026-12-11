@@ -3,9 +3,9 @@
 import colorsys, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 D = "dental"; M = "med"
-def c(slug, name, accent, dark, font, open_, hours, addr, services, scn, langs=(), kind=D, deep=None, dfont=None, dw=300):
+def c(slug, name, accent, dark, font, open_, hours, addr, services, scn, langs=(), kind=D, deep=None, dfont=None, dw=300, gen=None):
     return dict(slug=slug, name=name, accent=accent, dark=dark, font=font, open=open_, hours=hours, addr=addr,
-                services=services, scn=scn, langs=list(langs), kind=kind, deep=deep, dfont=dfont or font, dw=dw)
+                services=services, scn=scn, langs=list(langs), kind=kind, deep=deep, dfont=dfont or font, dw=dw, gen=gen or name)
 imp = lambda lang, p: dict(type="implants", lang=lang, p=p)
 con = lambda lang, p, svc: dict(type="consult", lang=lang, p=p, svc=svc)
 CLINICS = [
@@ -16,7 +16,7 @@ CLINICS = [
  c("warsaw-dental-academy","Warsaw Dental Academy","#2E6D33","#1E3A21","Poppins","9:00",[["mon-fri","9:00–20:30"],["sat","9:00–14:00"]],"ul. Strąkowa 48, 01-367 Warszawa",
    ["ortho","aesthetic","endo","prosth","surgery","implant","kids"],imp("en","sarah")),
  c("dr-gajda","Klinika dr Gajda","#00B2B3","#014455","DM Sans","9:00",[["mon-fri","9:00–20:00"],["sat","9:00–13:00"]],"ul. Narutowicza 16a, Szczecin",
-   ["kids","aesthetic","endo","surgery","implant","prosth","hygiene"],imp("de","thomas"),langs=["de"],deep="#0B6062"),
+   ["kids","aesthetic","endo","surgery","implant","prosth","hygiene"],imp("de","thomas"),langs=["de"],deep="#0B6062",gen="Kliniki dr Gajda"),
  c("hahs","HAHS Dental Clinic","#1B6FA6","#0F3F54","Inter","8:00",[["mon-fri","8:00–20:00"],["sat","8:00–14:00"]],"ul. Czwartaków 3, 70-774 Szczecin",
    ["implant","ortho","prosth","endo","aesthetic"],imp("en","sarah"),langs=["de"],dfont="Marcellus",dw=400),
  c("ars-dentistica","Ars Dentistica","#8FC3C7","#1B444F","Poppins",None,None,"ul. Zamknięta 10/3, Kraków",
@@ -54,7 +54,7 @@ CLINICS = [
  c("swisslaser","SwissLaser","#FF261C","#16103A","Kumbh Sans","8:00",[["mon-fri","8:00–18:00"]],None,
    ["lasereye","cataract"],con("de","thomas","lasereye"),langs=["de"],kind=M,deep="#23266A"),
  c("dr-szczyt","Klinika Dr Szczyt","#7D242A","#340C10","Roboto","8:00",[["mon-fri","8:00–20:00"]],"ul. Królewicza Jakuba 37, 02-956 Warszawa",
-   ["plastic","hair"],con("en","emma","plastic"),kind=M,dfont="Newsreader"),
+   ["plastic","hair"],con("en","emma","plastic"),kind=M,dfont="Newsreader",gen="Kliniki Dr Szczyt"),
  c("villa-nova","Villa Nova Dental Clinic","#8A6A4A","#1C1612","Montserrat",None,None,"ul. Przyczółkowa 219, Warszawa",
    ["endo","hygiene","kids","surgery","implant","ortho","aesthetic","prosth"],imp("en","sarah")),
  c("union-dental","Union Dental","#41BEE0","#223D7B","Raleway","10:00",[["mon-fri","10:00–19:00"]],"ul. Górskiego 6 lok. 04A, Warszawa",
@@ -96,8 +96,8 @@ def fonts(cl):
 def main():
     tpl=open(os.path.join(HERE,"template.html"),encoding="utf-8").read()
     for cl in CLINICS:
-        cfg={k:cl[k] for k in ("slug","name","open","hours","addr","services","scn","langs","kind")}
-        html=(tpl.replace("__TITLE__","Demo asystenta po godzinach dla "+cl["name"]).replace("__FONTS__",fonts(cl))
+        cfg={k:cl[k] for k in ("slug","name","gen","open","hours","addr","services","scn","langs","kind")}
+        html=(tpl.replace("__TITLE__","Demo asystenta po godzinach dla "+cl["gen"]).replace("__FONTS__",fonts(cl))
                  .replace("__THEME__",theme(cl)).replace("__CONFIG__",json.dumps(cfg,ensure_ascii=False)))
         assert "__" not in html.split("<script>")[0], cl["slug"]
         d=os.path.join(ROOT,cl["slug"]); os.makedirs(d,exist_ok=True)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo asystenta po godzinach dla Klinika Dr Szczyt</title>
+<title>Demo asystenta po godzinach dla Kliniki Dr Szczyt</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -235,13 +235,13 @@ button{cursor:pointer}
 <script>
 (function(){
 "use strict";
-var C={"slug": "dr-szczyt", "name": "Klinika Dr Szczyt", "open": "8:00", "hours": [["mon-fri", "8:00–20:00"]], "addr": "ul. Królewicza Jakuba 37, 02-956 Warszawa", "services": ["plastic", "hair"], "scn": {"type": "consult", "lang": "en", "p": "emma", "svc": "plastic"}, "langs": [], "kind": "med"};
+var C={"slug": "dr-szczyt", "name": "Klinika Dr Szczyt", "gen": "Kliniki Dr Szczyt", "open": "8:00", "hours": [["mon-fri", "8:00–20:00"]], "addr": "ul. Królewicza Jakuba 37, 02-956 Warszawa", "services": ["plastic", "hair"], "scn": {"type": "consult", "lang": "en", "p": "emma", "svc": "plastic"}, "langs": [], "kind": "med"};
 var NAME=C.name;
 
 var T={
 pl:{
- other:"English", title:"Demo asystenta po godzinach dla {name}",
- notice:"Demo przygotowane dla {name} przez Etienne’a Ishimwe. To nie jest strona kliniki.",
+ other:"English", title:"Demo asystenta po godzinach dla {gen}",
+ notice:"Demo przygotowane dla {gen} przez Etienne’a Ishimwe. To nie jest strona kliniki.",
  h1:"Co dzieje się z wiadomością wysłaną po zamknięciu kliniki?",
  days:["Sobota","Niedziela","Poniedziałek"], dshort:["Sob.","Nd.","Pon."],
  cap0:{m:"Klinika jest zamknięta. Pacjent {from} właśnie napisał.",f:"Klinika jest zamknięta. Pacjentka {from} właśnie napisała."},
@@ -258,7 +258,7 @@ pl:{
  r3h:"Nie zgaduje cen", r3p:"Podaje tylko to, co Państwo zatwierdzą.",
  yes_word:"tak", yes_h:"Wystarczy jedno słowo", yes_p:"Proszę odpisać „tak” na mojego maila. Podłączę asystenta do Państwa skrzynki na 14 dni, bezpłatnie. Potem Państwo decydują, czy zostaje.",
  yes_btn:"Odpisz „tak”", yes_subject:"Tak - {name}", yes_body:"Tak",
- foot:"Przykładowe rozmowy. Strona nie zbiera danych. Przygotował Etienne Ishimwe; to nie jest strona {name}.",
+ foot:"Przykładowe rozmowy. Strona nie zbiera danych. Przygotował Etienne Ishimwe; to nie jest strona {gen}.",
  me:"Pacjent", ai:"Asystent AI", tr:"Tłumaczenie: ",
  langs:{pl:"polski",en:"angielski",de:"niemiecki",no:"norweski",ar:"arabski"},
  adv:{pl:"Po polsku",en:"Po angielsku",de:"Po niemiecku",no:"Po norwesku",ar:"Po arabsku"},
@@ -452,7 +452,7 @@ var OPENLABEL=C.open||"8:00";
 
 function $(id){return document.getElementById(id);}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
-function f(s){return s.replace(/\{name\}/g,NAME);}
+function f(s){return s.replace(/\{name\}/g,NAME).replace(/\{gen\}/g,C.gen||NAME);}
 var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var L=(location.hash==="#en")?"en":"pl";
 function caption(n){var t=T[L];
