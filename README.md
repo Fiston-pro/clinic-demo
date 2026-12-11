@@ -1,11 +1,13 @@
 # clinic-demo
 
-Static demo pages, one folder per clinic. No build step: Vercel serves the files as they are.
+Static demo pages, one folder per clinic, served by Vercel with no build step.
 
 - `index.html` – neutral landing page (lists no clinics)
-- `xo-dental/index.html` – demo for XO Dental Clinic, served at `/xo-dental`
+- `<clinic>/index.html` – generated demo page, served at `/<clinic>`
+- `_src/template.html` – the page template (not deployed)
+- `_src/build.py` – clinic facts, colours and fonts; run `python3 _src/build.py` to regenerate every page
 - `vercel.json` – tells search engines not to index any page
 
-Vercel setup: import this repository, framework preset "Other", no build command, output directory left empty.
+To add a clinic: add one `c(...)` entry in `_src/build.py`, run the build, commit and push.
 
-Each demo is labelled as a demo prepared by Etienne Ishimwe, uses sample conversations, and does not use the clinic's logo or photos.
+Each demo is labelled as a demo prepared by Etienne Ishimwe, uses sample conversations built from facts on the clinic's public website, and does not use the clinic's logo or photos.
